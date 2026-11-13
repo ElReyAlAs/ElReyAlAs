@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ImperiuMBox</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                            800: '#0c4a6e',
+                            900: '#0a3751'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom Scrollbar for cleaner POS UI */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .tab-active {
+            border-bottom: 3px solid #0284c7;
+            color: #0284c7;
+            background-color: #ffffff;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col font-sans antialiased text-slate-800 bg-slate-100 selection:bg-brand-500 selection:text-white min-h-screen overflow-x-hidden">
+
+    <!-- TOP HEADER -->
+    <header class="bg-slate-900 text-white shadow-md flex-none z-20">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <div class="p-1.5 sm:p-2 bg-brand-500 rounded-lg text-white">
+                    <i data-lucide="shopping-bag" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-sm sm:text-lg leading-tight tracking-wide">ImperiuMBox | J-KA</h1>
+                    <p class="text-[10px] sm:text-xs text-slate-400">Sistema Autónomo</p>
+                </div>
+            </div>
+
+            <!-- Tasa BCV & Config Quick Action -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-0 border-slate-800 pt-2 sm:pt-0">
+                <div class="flex items-center bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1 text-xs">
+                    <span class="text-slate-400 mr-1.5 font-medium">BCV:</span>
+                    <span class="text-emerald-400 font-bold mr-1">Bs</span>
+                    <input type="number" id="bcvRateInput" step="0.01" min="0.01" class="w-16 sm:w-20 bg-slate-900 border border-slate-600 rounded px-1.5 py-0.5 text-white font-semibold text-right focus:outline-none focus:border-brand-500" value="899.27">
+                </div>
+
+                <div class="flex items-center space-x-1 sm:space-x-2 overflow-x-auto pb-1 sm:pb-0 max-w-full">
+                    <button onclick="switchView('pos')" id="navPosBtn" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-colors bg-brand-600 text-white flex items-center gap-1 flex-shrink-0">
+                        <i data-lucide="layout-grid" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i> <span class="hidden xs:inline">Venta</span>
+                    </button>
+                    <button onclick="switchView('inventory')" id="navInventoryBtn" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-colors bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center gap-1 flex-shrink-0">
+                        <i data-lucide="boxes" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i> <span class="hidden sm:inline">Inventario</span>
+                    </button>
+                    <button onclick="switchView('history')" id="navHistoryBtn" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-colors bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center gap-1 flex-shrink-0">
+                        <i data-lucide="receipt" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i> <span class="hidden sm:inline">Historial</span>
+                    </button>
+                    <button onclick="switchView('debts')" id="navDebtsBtn" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-colors bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center gap-1 relative flex-shrink-0">
+                        <i data-lucide="users" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i> <span class="hidden sm:inline">Plazos de Pago</span>
+                        <span id="debtBadge" class="hidden absolute -top-1 -right-1 bg-amber-500 text-slate-950 font-bold text-[10px] w-4 h-4 rounded-full flex items-center justify-center">0</span>
+                    </button>
+                    <button onclick="openSettingsModal()" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors flex-shrink-0" title="Ajustes y Respaldos">
+                        <i data-lucide="settings" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-2 sm:p-4 lg:p-6 flex flex-col min-h-0 overflow-y-auto lg:overflow-hidden">
+
+        <!-- VIEW 1: POS / VENTA MULTI-CLIENTE -->
+        <section id="posView" class="flex-1 flex flex-col min-h-0 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            
+            <!-- Barra de Pestañas Multi-Cliente -->
+            <div class="bg-slate-50 border-b border-slate-200 flex items-center px-2 sm:px-3 pt-2 gap-2 overflow-x-auto flex-none">
+                <div id="tabsContainer" class="flex items-center gap-1 overflow-x-auto max-w-full">
+                    <!-- Pestañas dinámicas se insertan aquí -->
+                </div>
+                <button onclick="addNewClientTab()" class="mb-1 p-1.5 rounded-md text-slate-600 hover:bg-slate-200 hover:text-slate-900 transition-colors flex-none" title="Abrir Nueva Cuenta/Cliente">
+                    <i data-lucide="plus" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                </button>
+                <div class="ml-auto text-[11px] sm:text-xs text-slate-500 font-medium px-2 py-1 bg-slate-200/60 rounded mb-1 flex items-center gap-1 flex-none">
+                    <span class="hidden sm:inline">Próx. Ticket:</span>
+                    <strong class="text-slate-800 font-mono" id="nextTicketNum">#1001</strong>
+                </div>
+            </div>
+
+            <!-- Cuerpo del POS: Grid Productos + Carrito -->
+            <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-y-auto lg:overflow-hidden">
+                
+                <!-- Columna Izquierda: Catálogo y Búsqueda (7 Col) -->
+                <div class="lg:col-span-7 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-200 min-h-[350px] lg:h-full overflow-hidden p-3 sm:p-4">
+                    <!-- Buscador & Filtro Categoría -->
+                    <div class="flex gap-2 mb-3 sm:mb-4">
+                        <div class="relative flex-1">
+                            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 sm:top-3 text-slate-400"></i>
+                            <input type="text" id="productSearchInput" oninput="filterProducts()" placeholder="Buscar producto..." class="w-full pl-9 pr-3 py-1.5 sm:py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-brand-500 transition-colors">
+                        </div>
+                        <button onclick="openAddProductModal()" class="px-2.5 sm:px-3 py-1.5 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold rounded-lg border border-slate-300 flex items-center gap-1 transition-colors flex-shrink-0">
+                            <i data-lucide="package-plus" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i> <span class="hidden sm:inline">Crear Prod.</span>
+                        </button>
+                    </div>
+
+                    <!-- Grilla de Productos -->
+                    <div id="productsGrid" class="flex-1 overflow-y-auto grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 pr-1 align-content-start">
+                        <!-- Card de producto generado por JS -->
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Detalle de Venta Activa (5 Col) -->
+                <div class="lg:col-span-5 flex flex-col min-h-[400px] lg:h-full bg-slate-50/50 overflow-hidden">
+                    
+                    <!-- Encabezado Cuenta Cliente -->
+                    <div class="p-2.5 sm:p-3 bg-white border-b border-slate-200 flex items-center justify-between">
+                        <div class="flex items-center gap-2 flex-1 mr-2">
+                            <i data-lucide="user" class="w-4 h-4 text-slate-400 flex-shrink-0"></i>
+                            <input type="text" id="currentClientName" onchange="updateClientName(this.value)" placeholder="Nombre Cliente (Opcional)" class="w-full text-xs sm:text-sm font-semibold text-slate-800 bg-transparent border-b border-dashed border-slate-300 focus:border-brand-500 focus:outline-none py-0.5">
+                        </div>
+                        <button onclick="clearCurrentCart()" class="text-xs text-rose-600 hover:text-rose-800 hover:underline flex items-center gap-1 font-medium flex-shrink-0">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> <span class="hidden xs:inline">Vaciar</span>
+                        </button>
+                    </div>
+
+                    <!-- Lista de Ítems en Carrito -->
+                    <div id="cartItemsContainer" class="flex-1 overflow-y-auto p-2.5 sm:p-3 space-y-2 sm:space-y-2.5 min-h-[180px]">
+                        <!-- Items del Carrito -->
+                    </div>
+
+                    <!-- Footer Totales y Botón Cobrar -->
+                    <div class="p-3 sm:p-4 bg-white border-t border-slate-200 space-y-2.5 shadow-lg flex-none">
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-xs text-slate-500">
+                                <span>Subtotal:</span>
+                                <span id="cartSubtotalUsd" class="font-mono">$0.00</span>
+                            </div>
+                            <div class="flex justify-between items-baseline pt-1">
+                                <span class="text-slate-700 font-bold text-xs sm:text-sm">TOTAL A PAGAR:</span>
+                                <div class="text-right space-y-0.5">
+                                    <div class="text-xl sm:text-2xl font-black text-brand-700 font-mono leading-none" id="cartTotalUsd">$0.00</div>
+                                    <div class="text-[11px] sm:text-xs font-semibold text-slate-500 font-mono">
+                                        Exacto: <span id="cartTotalBsExact" class="text-slate-700">0.00 Bs</span>
+                                    </div>
+                                    <div class="text-[11px] sm:text-xs font-bold text-emerald-600 font-mono bg-emerald-50 px-1.5 py-0.5 rounded inline-block">
+                                        Recomendado: <span id="cartTotalBsRec">0.00 Bs</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="openPaymentModal()" id="btnPay" class="w-full py-2.5 sm:py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm sm:text-base rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i data-lucide="credit-card" class="w-4 h-4 sm:w-5 sm:h-5"></i> Procesar Pago
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- VIEW 4: GESTIÓN DE INVENTARIO -->
+        <section id="inventoryView" class="hidden flex-1 flex-col min-h-0 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-3 sm:p-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row gap-2.5 sm:gap-3 items-stretch sm:items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="boxes" class="w-5 h-5 text-brand-600"></i>
+                    <h2 class="font-bold text-slate-800 text-sm sm:text-base">Gestión de Inventario</h2>
+                </div>
+
+                <div class="flex flex-1 max-w-md gap-2">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+                        <input type="text" id="inventorySearchInput" oninput="renderInventoryTable()" placeholder="Buscar producto..." class="w-full pl-9 pr-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm focus:outline-none focus:border-brand-500">
+                    </div>
+                </div>
+
+                <button onclick="openAddProductModal()" class="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-lg text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 shadow-sm">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i> Crear Producto
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-2 sm:p-4">
+                <div class="border border-slate-200 rounded-lg overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm min-w-[500px]">
+                        <thead class="bg-slate-100 text-slate-600 font-semibold text-[11px] sm:text-xs uppercase border-b border-slate-200">
+                            <tr>
+                                <th class="p-2.5 sm:p-3">Producto (A-Z)</th>
+                                <th class="p-2.5 sm:p-3">Medida</th>
+                                <th class="p-2.5 sm:p-3 text-right">Precio ($)</th>
+                                <th class="p-2.5 sm:p-3 text-right">Precio (Bs)</th>
+                                <th class="p-2.5 sm:p-3 text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTableBody" class="divide-y divide-slate-200">
+                            <!-- Productos por JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: HISTORIAL Y CIERRE DE CAJA -->
+        <section id="historyView" class="hidden flex-1 flex-col min-h-0 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <!-- Header Filtros de Historial -->
+            <div class="p-3 sm:p-4 bg-slate-50 border-b border-slate-200 flex flex-col md:flex-row gap-2.5 sm:gap-3 items-stretch md:items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="calendar" class="w-4 h-4 text-slate-500"></i>
+                    <input type="date" id="historyDateFilter" onchange="renderHistory()" class="bg-white border border-slate-300 text-xs sm:text-sm rounded-lg p-1.5 focus:ring-brand-500 focus:border-brand-500 font-medium text-slate-700">
+                </div>
+
+                <div class="flex flex-col sm:flex-row flex-1 max-w-xl gap-2">
+                    <!-- Búsqueda Rápida Multi-criterio -->
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+                        <input type="text" id="historySearchInput" oninput="renderHistory()" placeholder="Ref, cliente o producto..." class="w-full pl-9 pr-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm focus:outline-none focus:border-brand-500">
+                    </div>
+                    
+                    <select id="historyMethodFilter" onchange="renderHistory()" class="bg-white border border-slate-300 text-xs sm:text-sm rounded-lg px-2.5 py-1.5 font-medium text-slate-700 focus:outline-none focus:border-brand-500">
+                        <option value="ALL">Todos los Métodos</option>
+                        <option value="EFECTIVO_BS">Efectivo Bs</option>
+                        <option value="DIVISAS_USD">Divisas $</option>
+                        <option value="PAGO_MOVIL">Pago Móvil</option>
+                        <option value="PUNTO_VENTA">Tarjeta/Punto</option>
+                        <option value="FIADO">Plazo de Pago</option>
+                    </select>
+                </div>
+
+                <button onclick="resetDailyCounter()" class="px-2.5 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold rounded-lg transition-colors flex items-center justify-center gap-1">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reiniciar Consecutivo
+                </button>
+            </div>
+
+            <!-- Content Area: Resumen + Tabla -->
+            <div class="flex-1 overflow-y-auto p-2.5 sm:p-4 space-y-3 sm:space-y-4">
+                
+                <!-- Cards de Arqueo Diario -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3">
+                    <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-lg">
+                        <div class="text-[11px] text-slate-500 font-medium">Efectivo Bs</div>
+                        <div class="text-sm sm:text-base font-bold text-slate-800 font-mono mt-0.5" id="sumEfectivoBs">0.00 Bs</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-lg">
+                        <div class="text-[11px] text-slate-500 font-medium">Divisas $</div>
+                        <div class="text-sm sm:text-base font-bold text-emerald-600 font-mono mt-0.5" id="sumDivisasUsd">$0.00</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-lg">
+                        <div class="text-[11px] text-slate-500 font-medium">Pago Móvil</div>
+                        <div class="text-sm sm:text-base font-bold text-sky-600 font-mono mt-0.5" id="sumPagoMovilBs">0.00 Bs</div>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200 p-2.5 rounded-lg">
+                        <div class="text-[11px] text-slate-500 font-medium">Tarjeta / Punto</div>
+                        <div class="text-sm sm:text-base font-bold text-indigo-600 font-mono mt-0.5" id="sumPuntoBs">0.00 Bs</div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-200 p-2.5 rounded-lg">
+                        <div class="text-[11px] text-emerald-700 font-semibold">Excedente (+diff)</div>
+                        <div class="text-sm sm:text-base font-bold text-emerald-800 font-mono mt-0.5" id="sumDiffPositive">+0.00 Bs</div>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-200 p-2.5 rounded-lg">
+                        <div class="text-[11px] text-rose-700 font-semibold">Déficit (-diff)</div>
+                        <div class="text-sm sm:text-base font-bold text-rose-800 font-mono mt-0.5" id="sumDiffNegative">-0.00 Bs</div>
+                    </div>
+                </div>
+
+                <!-- Total Equiv General -->
+                <div class="bg-brand-900 text-white p-3 sm:p-4 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4">
+                    <div>
+                        <span class="text-[10px] sm:text-xs text-brand-200 uppercase tracking-wider font-semibold block">Total General Equivalente del Día</span>
+                        <div class="text-xl sm:text-2xl font-black font-mono text-emerald-400" id="totalEquivUsd">$0.00</div>
+                    </div>
+                    <div class="sm:text-right">
+                        <span class="text-[10px] sm:text-xs text-brand-200 uppercase tracking-wider font-semibold block">Total Registrado en Bolívares</span>
+                        <div class="text-lg sm:text-xl font-bold font-mono text-white" id="totalEquivBs">0.00 Bs</div>
+                    </div>
+                </div>
+
+                <!-- Tabla de Ventas -->
+                <div class="border border-slate-200 rounded-lg overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm min-w-[650px]">
+                        <thead class="bg-slate-100 text-slate-600 font-semibold text-[11px] sm:text-xs uppercase border-b border-slate-200">
+                            <tr>
+                                <th class="p-2.5 sm:p-3">Ticket</th>
+                                <th class="p-2.5 sm:p-3">Hora</th>
+                                <th class="p-2.5 sm:p-3">Cliente</th>
+                                <th class="p-2.5 sm:p-3">Método / Ref</th>
+                                <th class="p-2.5 sm:p-3 text-right">Total ($)</th>
+                                <th class="p-2.5 sm:p-3 text-right">Total (Bs)</th>
+                                <th class="p-2.5 sm:p-3 text-right">Diferencia</th>
+                                <th class="p-2.5 sm:p-3 text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody" class="divide-y divide-slate-200">
+                            <!-- Ventas por JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- VIEW 3: CUENTAS POR COBRAR (FIADOS) -->
+        <section id="debtsView" class="hidden flex-1 flex-col min-h-0 bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-3 sm:p-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row gap-1 sm:gap-0 items-start sm:items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="users" class="w-5 h-5 text-amber-600"></i>
+                    <h2 class="font-bold text-slate-800 text-sm sm:text-base">Control de Cuentas por plazos de pago</h2>
+                </div>
+                <div class="text-xs text-slate-500">
+                    Deudas registradas en el POS
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-2 sm:p-4">
+                <div class="border border-slate-200 rounded-lg overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm min-w-[550px]">
+                        <thead class="bg-slate-100 text-slate-600 font-semibold text-[11px] sm:text-xs uppercase border-b border-slate-200">
+                            <tr>
+                                <th class="p-2.5 sm:p-3">Ticket #</th>
+                                <th class="p-2.5 sm:p-3">Fecha / Hora</th>
+                                <th class="p-2.5 sm:p-3">Cliente</th>
+                                <th class="p-2.5 sm:p-3 text-right">Monto ($)</th>
+                                <th class="p-2.5 sm:p-3 text-right">Monto (Bs)</th>
+                                <th class="p-2.5 sm:p-3 text-center">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="debtsTableBody" class="divide-y divide-slate-200">
+                            <!-- Deudas dinámicas por JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL DE COBRO -->
+    <div id="paymentModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i> Finalizar Ticket
+                </h3>
+                <button onclick="closePaymentModal()" class="text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-4">
+                <!-- Resumen de 3 Montos -->
+                <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl space-y-2">
+                    <div class="flex justify-between items-center border-b border-slate-200 pb-2">
+                        <span class="text-xs text-slate-500 font-semibold">TOTAL EN DÓLARES:</span>
+                        <span id="modalTotalUsd" class="text-xl font-black text-slate-800 font-mono">$0.00</span>
+                    </div>
+                    <div class="flex justify-between items-center text-xs">
+                        <span class="text-slate-500 font-semibold">Monto Exacto (Bs):</span>
+                        <span id="modalTotalBsExact" class="font-bold text-slate-700 font-mono">0.00 Bs</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm pt-1 bg-emerald-50 p-2 rounded-lg border border-emerald-200">
+                        <span class="text-emerald-800 font-bold">Monto Recomendado (Bs):</span>
+                        <span id="modalTotalBsRec" class="text-base font-black text-emerald-700 font-mono">0.00 Bs</span>
+                    </div>
+                </div>
+
+                <!-- Selección de Método de Pago -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-2">Método de Pago</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="methodButtonsContainer">
+                        <button type="button" onclick="selectPaymentMethod('EFECTIVO_BS')" data-method="EFECTIVO_BS" class="method-btn p-3 border border-slate-300 rounded-xl text-xs font-bold flex flex-col items-center gap-1 hover:border-brand-500">
+                            <i data-lucide="banknote" class="w-5 h-5 text-emerald-600"></i> Efectivo Bs
+                        </button>
+                        <button type="button" onclick="selectPaymentMethod('DIVISAS_USD')" data-method="DIVISAS_USD" class="method-btn p-3 border border-slate-300 rounded-xl text-xs font-bold flex flex-col items-center gap-1 hover:border-brand-500">
+                            <i data-lucide="dollar-sign" class="w-5 h-5 text-emerald-500"></i> Divisas $
+                        </button>
+                        <button type="button" onclick="selectPaymentMethod('PAGO_MOVIL')" data-method="PAGO_MOVIL" class="method-btn p-3 border border-slate-300 rounded-xl text-xs font-bold flex flex-col items-center gap-1 hover:border-brand-500">
+                            <i data-lucide="smartphone" class="w-5 h-5 text-sky-600"></i> Pago Móvil
+                        </button>
+                        <button type="button" onclick="selectPaymentMethod('PUNTO_VENTA')" data-method="PUNTO_VENTA" class="method-btn p-3 border border-slate-300 rounded-xl text-xs font-bold flex flex-col items-center gap-1 hover:border-brand-500">
+                            <i data-lucide="credit-card" class="w-5 h-5 text-indigo-600"></i> Tarjeta / Punto
+                        </button>
+                        <button type="button" onclick="selectPaymentMethod('FIADO')" data-method="FIADO" class="method-btn p-3 border border-slate-300 rounded-xl text-xs font-bold flex flex-col items-center gap-1 hover:border-brand-500 col-span-2 sm:col-span-1">
+                            <i data-lucide="user-minus" class="w-5 h-5 text-amber-600"></i> Plazos de Pago
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Referencia Bancaria (Condicional) -->
+                <div id="refFieldContainer" class="hidden">
+                    <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Referencia Bancaria (Obligatoria)</label>
+                    <input type="text" id="paymentReferenceInput" placeholder="Ej: 987654" class="w-full border border-slate-300 rounded-lg p-2.5 text-sm font-mono focus:ring-brand-500 focus:border-brand-500">
+                </div>
+
+                <!-- Monto Entregado (Modalidad Exacto / Otro Monto) -->
+                <div id="amountPaidContainer" class="space-y-2">
+                    <label class="block text-xs font-semibold text-slate-700 uppercase">Modalidad de Cobro / Monto Recibido</label>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="setExactAmountMode(true)" id="btnExactMode" class="flex-1 py-2 text-xs font-bold rounded-lg border border-brand-600 bg-brand-50 text-brand-700">Monto Exacto / Recomendado</button>
+                        <button type="button" onclick="setExactAmountMode(false)" id="btnCustomMode" class="flex-1 py-2 text-xs font-bold rounded-lg border border-slate-300 bg-white text-slate-700">Otro Monto (Ingreso Manual)</button>
+                    </div>
+
+                    <div id="customAmountInputContainer" class="hidden pt-2">
+                        <label class="block text-xs text-slate-500 mb-1" id="customAmountLabel">Monto entregado por el cliente (en Bs):</label>
+                        <input type="number" id="customAmountInput" step="0.01" oninput="calculateDiff()" placeholder="0.00" class="w-full border border-slate-300 rounded-lg p-2.5 text-base font-bold font-mono text-slate-800">
+                    </div>
+                </div>
+
+                <!-- Display Diferencia / Cambio (diffBs) -->
+                <div class="p-3 bg-slate-100 rounded-lg flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-600">Diferencia Calculada (diffBs):</span>
+                    <span id="diffBsDisplay" class="font-mono font-bold text-sm text-slate-800">0.00 Bs</span>
+                </div>
+            </div>
+
+            <div class="p-4 bg-slate-50 border-t border-slate-200 flex gap-3">
+                <button onclick="closePaymentModal()" class="flex-1 py-2.5 border border-slate-300 text-slate-700 font-semibold rounded-xl hover:bg-slate-100 transition-colors">Cancelar</button>
+                <button onclick="confirmPayment()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl transition-colors shadow-sm">Confirmar y Emitir Ticket</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL VENTA LIQUIDA POR MONTO -->
+    <div id="liquidModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl overflow-hidden p-5 space-y-4">
+            <h3 class="font-bold text-slate-800 text-base" id="liquidModalTitle">Venta Fraccionada por Monto</h3>
+            <p class="text-xs text-slate-500" id="liquidModalSub">Ingrese el dinero que desea llevar el cliente en Bolívares:</p>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Monto en Bolívares (Bs):</label>
+                <input type="number" id="liquidAmountBsInput" step="0.01" min="0.01" placeholder="Ej: 300.00" class="w-full border border-slate-300 rounded-lg p-2.5 text-lg font-bold font-mono">
+            </div>
+
+            <div class="p-3 bg-slate-50 rounded-lg text-xs space-y-1">
+                <div class="flex justify-between text-slate-600">
+                    <span>Precio Unitario:</span>
+                    <span id="liquidUnitPriceDisplay" class="font-mono font-semibold"></span>
+                </div>
+                <div class="flex justify-between text-brand-700 font-bold">
+                    <span>Cantidad Proporcional:</span>
+                    <span id="liquidCalculatedQtyDisplay" class="font-mono">0.00 L / Kg</span>
+                </div>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeLiquidModal()" class="flex-1 py-2 text-slate-600 font-semibold rounded-lg border border-slate-300">Cancelar</button>
+                <button onclick="confirmLiquidAmount()" class="flex-1 py-2 bg-brand-600 text-white font-bold rounded-lg hover:bg-brand-700">Agregar Al Carrito</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CREAR / EDITAR PRODUCTO -->
+    <div id="productModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden p-6 space-y-4">
+            <h3 class="font-bold text-slate-800 text-lg" id="productModalTitle">Nuevo Producto</h3>
+            <input type="hidden" id="editingProductId" value="">
+            
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre del Producto</label>
+                    <input type="text" id="prodNameInput" class="w-full border border-slate-300 rounded-lg p-2 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Precio ($ USD)</label>
+                        <input type="number" id="prodPriceUsdInput" step="0.01" class="w-full border border-slate-300 rounded-lg p-2 text-sm font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tipo de Medida</label>
+                        <select id="prodTypeInput" class="w-full border border-slate-300 rounded-lg p-2 text-sm">
+                            <option value="UNIDAD">Unidad Fija</option>
+                            <option value="LIQUIDO">Líquido / Granel (Fraccionable)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-2 pt-3">
+                <button onclick="closeAddProductModal()" class="flex-1 py-2 text-slate-600 font-semibold rounded-lg border border-slate-300">Cancelar</button>
+                <button onclick="saveNewProduct()" class="flex-1 py-2 bg-brand-600 text-white font-bold rounded-lg hover:bg-brand-700">Guardar Producto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL EDICION DE DETALLE DE TICKET DE HISTORIAL -->
+    <div id="editTicketModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-2xl rounded-2xl shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <h3 class="font-bold text-lg flex items-center gap-2" id="editTicketModalTitle">
+                    <i data-lucide="edit-3" class="w-5 h-5 text-amber-400"></i> Editar Ticket del Historial
+                </h3>
+                <button onclick="closeEditTicketModal()" class="text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-4">
+                <input type="hidden" id="editingTicketId" value="">
+                
+                <div class="flex flex-col sm:flex-row justify-between gap-4 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600">Nombre del Cliente:</label>
+                        <input type="text" id="editTicketClientName" class="mt-1 bg-white border border-slate-300 rounded px-2 py-1 text-sm font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600">Método de Pago:</label>
+                        <select id="editTicketPaymentMethod" class="mt-1 bg-white border border-slate-300 rounded px-2 py-1 text-sm font-semibold">
+                            <option value="EFECTIVO_BS">Efectivo Bs</option>
+                            <option value="DIVISAS_USD">Divisas $</option>
+                            <option value="PAGO_MOVIL">Pago Móvil</option>
+                            <option value="PUNTO_VENTA">Tarjeta/Punto</option>
+                            <option value="FIADO">Plazo de Pago</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-xs uppercase text-slate-700 mb-2">Productos del Ticket</h4>
+                    <div class="border border-slate-200 rounded-lg overflow-hidden">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-100 text-slate-600 font-semibold border-b border-slate-200">
+                                <tr>
+                                    <th class="p-2">Ítem</th>
+                                    <th class="p-2 text-center">Cantidad</th>
+                                    <th class="p-2 text-right">Precio ($)</th>
+                                    <th class="p-2 text-right">Subtotal ($)</th>
+                                    <th class="p-2 text-center">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="editTicketItemsTableBody" class="divide-y divide-slate-200">
+                                <!-- Ítems dinámicos -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-slate-100 rounded-xl space-y-1 font-mono text-xs text-right">
+                    <div>Subtotal Exacto: <strong id="editTicketSubtotalUsd" class="text-slate-800">$0.00</strong> (<span id="editTicketSubtotalBs">0.00 Bs</span>)</div>
+                    <div>Recomendado (10 Bs): <strong id="editTicketRecBs" class="text-emerald-700 font-bold">0.00 Bs</strong></div>
+                </div>
+            </div>
+
+            <div class="p-4 bg-slate-50 border-t border-slate-200 flex gap-3">
+                <button onclick="closeEditTicketModal()" class="flex-1 py-2 text-slate-600 font-semibold rounded-xl border border-slate-300">Cancelar</button>
+                <button onclick="saveEditedTicket()" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl transition-colors">Guardar Cambios</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CONFIGURACION & RESPALDO -->
+    <div id="settingsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden p-6 space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+                <h3 class="font-bold text-slate-800 text-lg">Ajustes y Respaldo de Datos</h3>
+                <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 text-sm">
+                <div class="border border-slate-200 p-3 rounded-lg space-y-2">
+                    <h4 class="font-bold text-slate-700 text-xs uppercase">Copia de Seguridad</h4>
+                    <p class="text-xs text-slate-500">Exporte toda la información (ventas, inventario y deudas) en formato .JSON.</p>
+                    <button onclick="exportDataJSON()" class="w-full py-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-lg text-xs flex items-center justify-center gap-2">
+                        <i data-lucide="download" class="w-4 h-4"></i> Exportar Copia de Seguridad (.JSON)
+                    </button>
+                </div>
+
+                <div class="border border-slate-200 p-3 rounded-lg space-y-2">
+                    <h4 class="font-bold text-slate-700 text-xs uppercase">Restaurar Datos</h4>
+                    <p class="text-xs text-slate-500">Seleccione un archivo JSON para sobrescribir o restaurar sus datos almacenados.</p>
+                    <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importDataJSON(event)">
+                    <button onclick="document.getElementById('importJsonInput').click()" class="w-full py-2 bg-brand-50 hover:bg-brand-100 text-brand-700 font-semibold border border-brand-300 rounded-lg text-xs flex items-center justify-center gap-2">
+                        <i data-lucide="upload" class="w-4 h-4"></i> Cargar / Importar Datos
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- APPLICATION SCRIPT LOGIC -->
+    <script>
+        // State Initialization & Default Models
+        const STORAGE_KEYS = {
+            PRODUCTS: 'pos_products_v1',
+            TICKETS: 'pos_tickets_v1',
+            BCV: 'pos_bcv_rate_v1',
+            COUNTER: 'pos_ticket_counter_v1'
+        };
+
+        let bcvRate = parseFloat(localStorage.getItem(STORAGE_KEYS.BCV)) || 45.00;
+        let globalTicketCounter = parseInt(localStorage.getItem(STORAGE_KEYS.COUNTER)) || 1001;
+
+        let defaultProducts = [
+            { id: 'p1', name: 'Agua Recarga 20L', priceUsd: 1.00, type: 'UNIDAD' },
+            { id: 'p2', name: 'Cloro Concentrado (Litro)', priceUsd: 0.80, type: 'LIQUIDO' },
+            { id: 'p3', name: 'Desinfectante Multi (Litro)', priceUsd: 1.20, type: 'LIQUIDO' },
+            { id: 'p4', name: 'Detergente Líquido (Litro)', priceUsd: 2.00, type: 'LIQUIDO' },
+            { id: 'p5', name: 'Jabón Lavaplatos 500ml', priceUsd: 1.50, type: 'UNIDAD' },
+            { id: 'p6', name: 'Envase Plástico 1L', priceUsd: 0.50, type: 'UNIDAD' }
+        ];
+
+        let products = JSON.parse(localStorage.getItem(STORAGE_KEYS.PRODUCTS)) || defaultProducts;
+        let tickets = JSON.parse(localStorage.getItem(STORAGE_KEYS.TICKETS)) || [];
+
+        // Active Tabs State
+        let activeTabs = [
+            { id: 1, label: 'Cliente #1', clientName: '', items: [] }
+        ];
+        let currentTabId = 1;
+        let tabCounter = 1;
+
+        // Modal State Variables
+        let selectedProductForLiquid = null;
+        let selectedPaymentMethod = 'EFECTIVO_BS';
+        let isExactAmountMode = true;
+
+        // Initialize App on DOM Loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('bcvRateInput').value = bcvRate.toFixed(2);
+            document.getElementById('historyDateFilter').valueAsDate = new Date();
+            
+            // Event Listener BCV Rate Input
+            document.getElementById('bcvRateInput').addEventListener('change', (e) => {
+                const val = parseFloat(e.target.value);
+                if (val && val > 0) {
+                    bcvRate = val;
+                    localStorage.setItem(STORAGE_KEYS.BCV, bcvRate);
+                    renderProducts();
+                    renderCart();
+                    renderHistory();
+                }
+            });
+
+            // Liquid Amount Live Preview Listener
+            document.getElementById('liquidAmountBsInput').addEventListener('input', calculateLiquidFraction);
+
+            renderTabs();
+            renderProducts();
+            renderCart();
+            updateHeaderNextTicket();
+            lucide.createIcons();
+        });
+
+        // VIEW SWITCHER
+        function switchView(viewName) {
+            document.getElementById('posView').classList.add('hidden');
+            document.getElementById('inventoryView').classList.add('hidden');
+            document.getElementById('historyView').classList.add('hidden');
+            document.getElementById('debtsView').classList.add('hidden');
+
+            document.getElementById('navPosBtn').className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center gap-1.5";
+            document.getElementById('navInventoryBtn').className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center gap-1.5";
+            document.getElementById('navHistoryBtn').className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center gap-1.5";
+            document.getElementById('navDebtsBtn').className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center gap-1.5 relative";
+
+            if (viewName === 'pos') {
+                document.getElementById('posView').classList.remove('hidden');
+                document.getElementById('navPosBtn').className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors bg-brand-600 text-white flex items-center gap-1.5";
+            } else if (viewName === 'inventory') {
+                document.getElementById('inventoryView').classList.remove('hidden');
+                document.getElementById('navInventoryBtn').className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors bg-brand-600 text-white flex items-center gap-1.5";
+                renderInventoryTable();
+            } else if (viewName === 'history') {
+                document.getElementById('historyView').classList.remove('hidden');
+                document.getElementById('navHistoryBtn').className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors bg-brand-600 text-white flex items-center gap-1.5";
+                renderHistory();
+            } else if (viewName === 'debts') {
+                document.getElementById('debtsView').classList.remove('hidden');
+                document.getElementById('navDebtsBtn').className = "px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors bg-brand-600 text-white flex items-center gap-1.5 relative";
+                renderDebts();
+            }
+            lucide.createIcons();
+        }
+
+        // TABS MULTI-CLIENT MANAGEMENT
+        function renderTabs() {
+            const container = document.getElementById('tabsContainer');
+            container.innerHTML = '';
+
+            activeTabs.forEach(tab => {
+                const isSelected = tab.id === currentTabId;
+                const tabEl = document.createElement('div');
+                tabEl.className = `flex items-center gap-2 px-3 py-2 rounded-t-lg text-xs cursor-pointer border-t border-x transition-all ${isSelected ? 'tab-active border-slate-200' : 'bg-slate-200/70 border-transparent text-slate-600 hover:bg-slate-200'}`;
+                tabEl.onclick = () => selectTab(tab.id);
+
+                tabEl.innerHTML = `
+                    <span>${tab.clientName ? tab.clientName : tab.label}</span>
+                    <span class="bg-slate-300/60 text-slate-700 text-[10px] px-1.5 py-0.2 rounded-full">${tab.items.length}</span>
+                    ${activeTabs.length > 1 ? `<button onclick="closeTab(event, ${tab.id})" class="hover:text-rose-600 p-0.5 rounded"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+                `;
+                container.appendChild(tabEl);
+            });
+            lucide.createIcons();
+        }
+
+        function addNewClientTab() {
+            tabCounter++;
+            const newTab = {
+                id: Date.now(),
+                label: `Cliente #${tabCounter}`,
+                clientName: '',
+                items: []
+            };
+            activeTabs.push(newTab);
+            currentTabId = newTab.id;
+            renderTabs();
+            renderCart();
+        }
+
+        function selectTab(id) {
+            currentTabId = id;
+            renderTabs();
+            renderCart();
+        }
+
+        function closeTab(e, id) {
+            e.stopPropagation();
+            if (activeTabs.length <= 1) return;
+            activeTabs = activeTabs.filter(t => t.id !== id);
+            if (currentTabId === id) {
+                currentTabId = activeTabs[activeTabs.length - 1].id;
+            }
+            renderTabs();
+            renderCart();
+        }
+
+        function getCurrentTab() {
+            return activeTabs.find(t => t.id === currentTabId);
+        }
+
+        function updateClientName(val) {
+            const tab = getCurrentTab();
+            if (tab) {
+                tab.clientName = val;
+                renderTabs();
+            }
+        }
+
+        // PRODUCTS & CATALOG SYSTEM
+        function renderProducts(filterText = '') {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+
+            const filtered = products.filter(p => p.name.toLowerCase().includes(filterText.toLowerCase()));
+
+            filtered.forEach(p => {
+                const priceBs = p.priceUsd * bcvRate;
+                const card = document.createElement('div');
+                card.className = "bg-white border border-slate-200 hover:border-brand-500 rounded-xl p-3 shadow-sm flex flex-col justify-between transition-all group";
+                
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start">
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${p.type === 'LIQUIDO' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">${p.type}</span>
+                        </div>
+                        <h4 class="font-bold text-slate-800 text-sm mt-1 leading-snug group-hover:text-brand-600">${p.name}</h4>
+                    </div>
+                    <div class="mt-3">
+                        <div class="text-base font-black text-slate-900 font-mono">$${p.priceUsd.toFixed(2)}</div>
+                        <div class="text-xs text-emerald-600 font-semibold font-mono">${priceBs.toFixed(2)} Bs</div>
+                        
+                        <div class="grid grid-cols-1 gap-1.5 mt-2">
+                            <button onclick="addToCart('${p.id}')" class="w-full py-1.5 bg-brand-50 hover:bg-brand-600 hover:text-white text-brand-700 font-semibold rounded-lg text-xs transition-colors flex items-center justify-center gap-1">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Añadir
+                            </button>
+                            ${p.type === 'LIQUIDO' ? `
+                                <button onclick="openLiquidModal('${p.id}')" class="w-full py-1 bg-amber-50 hover:bg-amber-600 hover:text-white text-amber-800 font-semibold rounded-lg text-[11px] transition-colors flex items-center justify-center gap-1 border border-amber-200">
+                                    <i data-lucide="calculator" class="w-3 h-3"></i> Venta Bs
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function filterProducts() {
+            const query = document.getElementById('productSearchInput').value;
+            renderProducts(query);
+        }
+
+        // ADD CARRIER CONTAINER ITEM FOR LIQUIDS
+        function addVacioDesechableIfLiquid(prodType, count = 1) {
+            if (prodType !== 'LIQUIDO') return;
+            const tab = getCurrentTab();
+            if (!tab) return;
+
+            const existingContainer = tab.items.find(i => i.isContainerItem);
+            if (existingContainer) {
+                existingContainer.qty += count;
+            } else {
+                tab.items.push({
+                    productId: 'vacio_desechable_' + Date.now(),
+                    name: 'Vacío Desechable',
+                    priceUsd: 0.12,
+                    qty: count,
+                    discountPercent: 0,
+                    type: 'UNIDAD',
+                    isContainerItem: true
+                });
+            }
+        }
+
+        // CART MANAGEMENT & DISCOUNTS
+        function addToCart(productId, customQty = 1) {
+            const tab = getCurrentTab();
+            const prod = products.find(p => p.id === productId);
+            if (!tab || !prod) return;
+
+            const existingIndex = tab.items.findIndex(i => i.productId === productId);
+            if (existingIndex > -1 && prod.type === 'UNIDAD') {
+                tab.items[existingIndex].qty += customQty;
+            } else {
+                tab.items.push({
+                    productId: prod.id,
+                    name: prod.name,
+                    priceUsd: prod.priceUsd,
+                    qty: customQty,
+                    discountPercent: 0,
+                    type: prod.type
+                });
+            }
+
+            // Auto-charge container item for liquids
+            if (prod.type === 'LIQUIDO') {
+                addVacioDesechableIfLiquid('LIQUIDO', 1);
+            }
+
+            renderCart();
+            renderTabs();
+        }
+
+        function renderCart() {
+            const tab = getCurrentTab();
+            const container = document.getElementById('cartItemsContainer');
+            document.getElementById('currentClientName').value = tab ? tab.clientName : '';
+            container.innerHTML = '';
+
+            if (!tab || tab.items.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-slate-400 p-6 text-center">
+                        <i data-lucide="shopping-cart" class="w-12 h-12 stroke-1 mb-2"></i>
+                        <p class="text-sm font-medium">El carrito de esta cuenta está vacío</p>
+                    </div>
+                `;
+                updateCartTotals(0);
+                lucide.createIcons();
+                return;
+            }
+
+            let cartTotalUsd = 0;
+
+            tab.items.forEach((item, index) => {
+                const discountedPriceUsd = item.priceUsd * (1 - item.discountPercent / 100);
+                const lineTotalUsd = discountedPriceUsd * item.qty;
+                cartTotalUsd += lineTotalUsd;
+
+                const row = document.createElement('div');
+                row.className = `border p-2.5 rounded-xl space-y-2 shadow-sm ${item.isContainerItem ? 'bg-amber-50/70 border-amber-300' : 'bg-white border-slate-200'}`;
+                row.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <div class="font-bold text-slate-800 text-xs flex items-center gap-1">
+                                ${item.name}
+                                ${item.isContainerItem ? '<span class="text-[9px] bg-amber-200 text-amber-900 font-semibold px-1 rounded">Envase</span>' : ''}
+                            </div>
+                            <!-- Editable price for Vacío Desechable -->
+                            ${item.isContainerItem ? `
+                                <div class="flex items-center gap-1 text-[11px] text-slate-500 font-mono mt-0.5">
+                                    <span>$</span>
+                                    <input type="number" step="0.01" min="0" value="${item.priceUsd.toFixed(2)}" onchange="updateItemPrice(${index}, parseFloat(this.value))" class="w-14 bg-white border border-slate-300 rounded px-1 text-xs font-bold font-mono focus:outline-none focus:border-brand-500">
+                                </div>
+                            ` : `<div class="text-[11px] text-slate-400 font-mono">$${item.priceUsd.toFixed(2)} c/u</div>`}
+                        </div>
+                        <button onclick="removeFromCart(${index})" class="text-slate-300 hover:text-rose-600 transition-colors">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 text-xs">
+                        <!-- Selector Cantidad -->
+                        <div class="flex items-center border border-slate-300 rounded-lg overflow-hidden bg-white">
+                            <button onclick="updateItemQty(${index}, ${item.qty - (item.type === 'LIQUIDO' ? 0.25 : 1)})" class="px-2 py-0.5 text-slate-600 hover:bg-slate-200 font-bold">-</button>
+                            <input type="number" step="${item.type === 'LIQUIDO' ? '0.01' : '1'}" min="0.01" value="${item.qty}" onchange="updateItemQty(${index}, parseFloat(this.value))" class="w-12 text-center bg-transparent text-xs font-bold font-mono focus:outline-none">
+                            <button onclick="updateItemQty(${index}, ${item.qty + (item.type === 'LIQUIDO' ? 0.25 : 1)})" class="px-2 py-0.5 text-slate-600 hover:bg-slate-200 font-bold">+</button>
+                        </div>
+
+                        <!-- Selector Descuento -->
+                        <select onchange="updateItemDiscount(${index}, parseInt(this.value))" class="bg-white border border-slate-300 rounded-lg px-1.5 py-0.5 text-[11px] font-semibold text-slate-700 focus:outline-none">
+                            <option value="0" ${item.discountPercent === 0 ? 'selected' : ''}>Desc. 0%</option>
+                            <option value="10" ${item.discountPercent === 10 ? 'selected' : ''}>-10%</option>
+                            <option value="20" ${item.discountPercent === 20 ? 'selected' : ''}>-20%</option>
+                            <option value="30" ${item.discountPercent === 30 ? 'selected' : ''}>-30%</option>
+                            <option value="40" ${item.discountPercent === 40 ? 'selected' : ''}>-40%</option>
+                        </select>
+
+                        <!-- Subtotal Linea -->
+                        <div class="text-right">
+                            <div class="font-bold text-slate-800 font-mono text-xs">$${lineTotalUsd.toFixed(2)}</div>
+                            <div class="text-[10px] text-emerald-600 font-mono font-semibold">${(lineTotalUsd * bcvRate).toFixed(2)} Bs</div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+
+            updateCartTotals(cartTotalUsd);
+            lucide.createIcons();
+        }
+
+        function updateItemPrice(index, newPrice) {
+            const tab = getCurrentTab();
+            if (!tab || isNaN(newPrice) || newPrice < 0) return;
+            tab.items[index].priceUsd = Math.round(newPrice * 100) / 100;
+            renderCart();
+        }
+
+        function updateItemQty(index, newQty) {
+            const tab = getCurrentTab();
+            if (!tab || newQty <= 0 || isNaN(newQty)) return;
+            tab.items[index].qty = Math.round(newQty * 100) / 100;
+            renderCart();
+        }
+
+        function updateItemDiscount(index, discount) {
+            const tab = getCurrentTab();
+            if (!tab) return;
+            tab.items[index].discountPercent = discount;
+            renderCart();
+        }
+
+        function removeFromCart(index) {
+            const tab = getCurrentTab();
+            if (!tab) return;
+            tab.items.splice(index, 1);
+            renderCart();
+            renderTabs();
+        }
+
+        function clearCurrentCart() {
+            const tab = getCurrentTab();
+            if (!tab) return;
+            tab.items = [];
+            renderCart();
+            renderTabs();
+        }
+
+        function updateCartTotals(totalUsd) {
+            const totalBsExact = totalUsd * bcvRate;
+            // Redondeo al multiplo de 10 Bs superior más cercano (Ej: 892.54 -> 900)
+            const totalBsRec = totalBsExact > 0 ? Math.ceil(totalBsExact / 10) * 10 : 0;
+
+            document.getElementById('cartSubtotalUsd').innerText = `$${totalUsd.toFixed(2)}`;
+            document.getElementById('cartTotalUsd').innerText = `$${totalUsd.toFixed(2)}`;
+            document.getElementById('cartTotalBsExact').innerText = `${totalBsExact.toFixed(2)} Bs`;
+            document.getElementById('cartTotalBsRec').innerText = `${totalBsRec.toFixed(2)} Bs`;
+            document.getElementById('btnPay').disabled = totalUsd <= 0;
+        }
+
+        // LIQUID AMOUNT FRACTION MODAL LOGIC
+        function openLiquidModal(productId) {
+            selectedProductForLiquid = products.find(p => p.id === productId);
+            if (!selectedProductForLiquid) return;
+
+            document.getElementById('liquidModalTitle').innerText = `Venta Fraccionada: ${selectedProductForLiquid.name}`;
+            document.getElementById('liquidUnitPriceDisplay').innerText = `$${selectedProductForLiquid.priceUsd.toFixed(2)} / Litro (${(selectedProductForLiquid.priceUsd * bcvRate).toFixed(2)} Bs)`;
+            document.getElementById('liquidAmountBsInput').value = '';
+            document.getElementById('liquidCalculatedQtyDisplay').innerText = '0.00 Litros';
+
+            document.getElementById('liquidModal').classList.remove('hidden');
+        }
+
+        function closeLiquidModal() {
+            selectedProductForLiquid = null;
+            document.getElementById('liquidModal').classList.add('hidden');
+        }
+
+        function calculateLiquidFraction() {
+            if (!selectedProductForLiquid) return;
+            const amountBs = parseFloat(document.getElementById('liquidAmountBsInput').value) || 0;
+            const priceBsPerUnit = selectedProductForLiquid.priceUsd * bcvRate;
+            
+            if (priceBsPerUnit > 0 && amountBs > 0) {
+                const qtyCalculated = amountBs / priceBsPerUnit;
+                document.getElementById('liquidCalculatedQtyDisplay').innerText = `${qtyCalculated.toFixed(2)} Litros`;
+            } else {
+                document.getElementById('liquidCalculatedQtyDisplay').innerText = '0.00 Litros';
+            }
+        }
+
+        function confirmLiquidAmount() {
+            if (!selectedProductForLiquid) return;
+            const amountBs = parseFloat(document.getElementById('liquidAmountBsInput').value) || 0;
+            const priceBsPerUnit = selectedProductForLiquid.priceUsd * bcvRate;
+
+            if (amountBs <= 0 || priceBsPerUnit <= 0) {
+                alert('Ingrese un monto en Bolívares válido.');
+                return;
+            }
+
+            const qtyCalculated = amountBs / priceBsPerUnit;
+            addToCart(selectedProductForLiquid.id, qtyCalculated);
+            closeLiquidModal();
+        }
+
+        // PAYMENT MODAL & DIFFERENCE CONTROL (diffBs)
+        function openPaymentModal() {
+            const tab = getCurrentTab();
+            if (!tab || tab.items.length === 0) return;
+
+            const totalUsd = tab.items.reduce((acc, i) => acc + (i.priceUsd * (1 - i.discountPercent / 100) * i.qty), 0);
+            const totalBsExact = totalUsd * bcvRate;
+            const totalBsRec = totalBsExact > 0 ? Math.ceil(totalBsExact / 10) * 10 : 0;
+
+            document.getElementById('modalTotalUsd').innerText = `$${totalUsd.toFixed(2)}`;
+            document.getElementById('modalTotalBsExact').innerText = `${totalBsExact.toFixed(2)} Bs`;
+            document.getElementById('modalTotalBsRec').innerText = `${totalBsRec.toFixed(2)} Bs`;
+            document.getElementById('paymentReferenceInput').value = '';
+            document.getElementById('customAmountInput').value = '';
+
+            setExactAmountMode(true);
+            selectPaymentMethod('EFECTIVO_BS');
+
+            document.getElementById('paymentModal').classList.remove('hidden');
+        }
+
+        function closePaymentModal() {
+            document.getElementById('paymentModal').classList.add('hidden');
+        }
+
+        function selectPaymentMethod(method) {
+            selectedPaymentMethod = method;
+            const btns = document.querySelectorAll('.method-btn');
+            btns.forEach(btn => {
+                if (btn.dataset.method === method) {
+                    btn.classList.add('border-brand-600', 'bg-brand-50', 'text-brand-700');
+                    btn.classList.remove('border-slate-300');
+                } else {
+                    btn.classList.remove('border-brand-600', 'bg-brand-50', 'text-brand-700');
+                    btn.classList.add('border-slate-300');
+                }
+            });
+
+            const refContainer = document.getElementById('refFieldContainer');
+            if (method === 'PAGO_MOVIL') {
+                refContainer.classList.remove('hidden');
+            } else {
+                refContainer.classList.add('hidden');
+            }
+
+            const amountPaidContainer = document.getElementById('amountPaidContainer');
+            if (method === 'FIADO') {
+                amountPaidContainer.classList.add('hidden');
+            } else {
+                amountPaidContainer.classList.remove('hidden');
+            }
+
+            calculateDiff();
+        }
+
+        function setExactAmountMode(isExact) {
+            isExactAmountMode = isExact;
+            const btnExact = document.getElementById('btnExactMode');
+            const btnCustom = document.getElementById('btnCustomMode');
+            const customContainer = document.getElementById('customAmountInputContainer');
+
+            if (isExact) {
+                btnExact.className = "flex-1 py-2 text-xs font-bold rounded-lg border border-brand-600 bg-brand-50 text-brand-700";
+                btnCustom.className = "flex-1 py-2 text-xs font-bold rounded-lg border border-slate-300 bg-white text-slate-700";
+                customContainer.classList.add('hidden');
+            } else {
+                btnCustom.className = "flex-1 py-2 text-xs font-bold rounded-lg border border-brand-600 bg-brand-50 text-brand-700";
+                btnExact.className = "flex-1 py-2 text-xs font-bold rounded-lg border border-slate-300 bg-white text-slate-700";
+                customContainer.classList.remove('hidden');
+                
+                const label = document.getElementById('customAmountLabel');
+                label.innerText = selectedPaymentMethod === 'DIVISAS_USD' ? 'Monto entregado por el cliente (en $ USD):' : 'Monto entregado por el cliente (en Bs):';
+            }
+
+            calculateDiff();
+        }
+
+        function calculateDiff() {
+            const tab = getCurrentTab();
+            if (!tab) return 0;
+
+            const totalUsd = tab.items.reduce((acc, i) => acc + (i.priceUsd * (1 - i.discountPercent / 100) * i.qty), 0);
+            const totalBsExact = totalUsd * bcvRate;
+            const totalBsRec = totalBsExact > 0 ? Math.ceil(totalBsExact / 10) * 10 : 0;
+            let diffBs = 0;
+
+            if (isExactAmountMode) {
+                // Modo predeterminado / recomendado: El cliente entrega el monto redondeado a multiplos de 10 Bs
+                diffBs = totalBsRec - totalBsExact;
+            } else {
+                const paidVal = parseFloat(document.getElementById('customAmountInput').value) || 0;
+                let paidBsCalculated = paidVal;
+
+                // Si se paga en Divisas con otro monto
+                if (selectedPaymentMethod === 'DIVISAS_USD') {
+                    paidBsCalculated = paidVal * bcvRate;
+                }
+
+                diffBs = paidBsCalculated - totalBsExact;
+            }
+
+            const diffDisplay = document.getElementById('diffBsDisplay');
+            if (diffBs > 0) {
+                diffDisplay.innerText = `+${diffBs.toFixed(2)} Bs (diff)`;
+                diffDisplay.className = "font-mono font-bold text-sm text-emerald-600";
+            } else if (diffBs < 0) {
+                diffDisplay.innerText = `${diffBs.toFixed(2)} Bs (Falta / Descuento)`;
+                diffDisplay.className = "font-mono font-bold text-sm text-rose-600";
+            } else {
+                diffDisplay.innerText = "0.00 Bs (Exacto)";
+                diffDisplay.className = "font-mono font-bold text-sm text-slate-800";
+            }
+
+            return diffBs;
+        }
+
+        // CONFIRM AND COMMIT SALE
+        function confirmPayment() {
+            const tab = getCurrentTab();
+            if (!tab || tab.items.length === 0) return;
+
+            const reference = document.getElementById('paymentReferenceInput').value.trim();
+            if (selectedPaymentMethod === 'PAGO_MOVIL' && !reference) {
+                alert('Debe ingresar el número de referencia bancaria para Pago Móvil.');
+                return;
+            }
+
+            const totalUsd = tab.items.reduce((acc, i) => acc + (i.priceUsd * (1 - i.discountPercent / 100) * i.qty), 0);
+            const totalBs = totalUsd * bcvRate;
+            const diffBs = calculateDiff();
+
+            const ticket = {
+                id: globalTicketCounter,
+                timestamp: new Date().toISOString(),
+                clientName: tab.clientName || `Cliente #${tab.id}`,
+                items: [...tab.items],
+                totalUsd: totalUsd,
+                totalBs: totalBs,
+                bcvRate: bcvRate,
+                paymentMethod: selectedPaymentMethod,
+                reference: selectedPaymentMethod === 'PAGO_MOVIL' ? reference : '',
+                diffBs: diffBs,
+                status: selectedPaymentMethod === 'FIADO' ? 'PENDIENTE' : 'PAGADO'
+            };
+
+            // Commit to storage
+            tickets.push(ticket);
+            localStorage.setItem(STORAGE_KEYS.TICKETS, JSON.stringify(tickets));
+
+            // Increment Counter
+            globalTicketCounter++;
+            localStorage.setItem(STORAGE_KEYS.COUNTER, globalTicketCounter);
+            updateHeaderNextTicket();
+
+            // Clear & reset current tab
+            tab.items = [];
+            tab.clientName = '';
+            renderCart();
+            renderTabs();
+            closePaymentModal();
+            updateDebtBadge();
+
+            alert(`Venta #${ticket.id} procesada con éxito.`);
+        }
+
+        function updateHeaderNextTicket() {
+            document.getElementById('nextTicketNum').innerText = `#${globalTicketCounter}`;
+        }
+
+        // HISTORIAL & ARQUEO DE CAJA
+        function renderHistory() {
+            const dateVal = document.getElementById('historyDateFilter').value;
+            const searchVal = document.getElementById('historySearchInput').value.toLowerCase();
+            const methodVal = document.getElementById('historyMethodFilter').value;
+
+            const tbody = document.getElementById('historyTableBody');
+            tbody.innerHTML = '';
+
+            let sumEfectivo = 0;
+            let sumDivisas = 0;
+            let sumPagoMovil = 0;
+            let sumPunto = 0;
+            let sumDiffPos = 0;
+            let sumDiffNeg = 0;
+            let grandTotalUsd = 0;
+            let grandTotalBs = 0;
+
+            const filteredTickets = tickets.filter(t => {
+                const ticketDate = t.timestamp.split('T')[0];
+                const matchesDate = !dateVal || ticketDate === dateVal;
+                const matchesMethod = methodVal === 'ALL' || t.paymentMethod === methodVal;
+                
+                const matchesSearch = !searchVal || 
+                    t.id.toString().includes(searchVal) ||
+                    t.clientName.toLowerCase().includes(searchVal) ||
+                    (t.reference && t.reference.toLowerCase().includes(searchVal)) ||
+                    t.items.some(i => i.name.toLowerCase().includes(searchVal));
+
+                return matchesDate && matchesMethod && matchesSearch;
+            });
+
+            filteredTickets.forEach(t => {
+                // Calculation for summaries (Only paid or liquid sales)
+                if (t.status === 'PAGADO') {
+                    if (t.paymentMethod === 'EFECTIVO_BS') sumEfectivo += t.totalBs;
+                    if (t.paymentMethod === 'DIVISAS_USD') sumDivisas += t.totalUsd;
+                    if (t.paymentMethod === 'PAGO_MOVIL') sumPagoMovil += t.totalBs;
+                    if (t.paymentMethod === 'PUNTO_VENTA') sumPunto += t.totalBs;
+
+                    if (t.diffBs > 0) sumDiffPos += t.diffBs;
+                    if (t.diffBs < 0) sumDiffNeg += Math.abs(t.diffBs);
+
+                    grandTotalUsd += t.totalUsd;
+                    grandTotalBs += t.totalBs;
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition-colors";
+                
+                const formattedTime = new Date(t.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                
+                let diffBadge = `<span class="font-mono text-xs text-slate-400">0.00</span>`;
+                if (t.diffBs > 0) diffBadge = `<span class="font-mono text-xs font-bold text-emerald-600">+${t.diffBs.toFixed(2)}</span>`;
+                if (t.diffBs < 0) diffBadge = `<span class="font-mono text-xs font-bold text-rose-600">${t.diffBs.toFixed(2)}</span>`;
+
+                tr.innerHTML = `
+                    <td class="p-3 font-bold font-mono text-slate-800">#${t.id}</td>
+                    <td class="p-3 text-xs text-slate-500">${formattedTime}</td>
+                    <td class="p-3 font-semibold text-slate-700">${t.clientName}</td>
+                    <td class="p-3">
+                        <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${t.paymentMethod}</span>
+                        ${t.reference ? `<span class="text-[11px] font-mono block text-slate-400">Ref: ${t.reference}</span>` : ''}
+                    </td>
+                    <td class="p-3 text-right font-mono font-bold text-slate-800">$${t.totalUsd.toFixed(2)}</td>
+                    <td class="p-3 text-right font-mono text-emerald-600 font-semibold">${t.totalBs.toFixed(2)} Bs</td>
+                    <td class="p-3 text-right">${diffBadge}</td>
+                    <td class="p-3 text-center flex items-center justify-center gap-1">
+                        <button onclick="viewTicketItems(${t.id})" class="p-1 text-slate-400 hover:text-brand-600" title="Ver Detalle"><i data-lucide="eye" class="w-4 h-4"></i></button>
+                        <button onclick="openEditTicketModal(${t.id})" class="p-1 text-slate-400 hover:text-amber-600" title="Editar Ticket"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                        <button onclick="deleteTicketHistory(${t.id})" class="p-1 text-slate-400 hover:text-rose-600" title="Eliminar Ticket"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Update Summaries UI
+            document.getElementById('sumEfectivoBs').innerText = `${sumEfectivo.toFixed(2)} Bs`;
+            document.getElementById('sumDivisasUsd').innerText = `$${sumDivisas.toFixed(2)}`;
+            document.getElementById('sumPagoMovilBs').innerText = `${sumPagoMovil.toFixed(2)} Bs`;
+            document.getElementById('sumPuntoBs').innerText = `${sumPunto.toFixed(2)} Bs`;
+            document.getElementById('sumDiffPositive').innerText = `+${sumDiffPos.toFixed(2)} Bs`;
+            document.getElementById('sumDiffNegative').innerText = `-${sumDiffNeg.toFixed(2)} Bs`;
+
+            document.getElementById('totalEquivUsd').innerText = `$${grandTotalUsd.toFixed(2)}`;
+            document.getElementById('totalEquivBs').innerText = `${grandTotalBs.toFixed(2)} Bs`;
+
+            lucide.createIcons();
+        }
+
+        function viewTicketItems(ticketId) {
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (!ticket) return;
+            const itemDetails = ticket.items.map(i => `- ${i.name} (${i.qty} x $${i.priceUsd.toFixed(2)})`).join('\n');
+            alert(`Detalle del Ticket #${ticket.id} (${ticket.clientName}):\n\n${itemDetails}`);
+        }
+
+        // EDICIÓN Y ELIMINACIÓN DE TICKETS EN EL HISTORIAL
+        let tempEditTicketItems = [];
+
+        function openEditTicketModal(ticketId) {
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (!ticket) return;
+
+            document.getElementById('editingTicketId').value = ticket.id;
+            document.getElementById('editTicketClientName').value = ticket.clientName;
+            document.getElementById('editTicketPaymentMethod').value = ticket.paymentMethod;
+            document.getElementById('editTicketModalTitle').innerText = `Editar Ticket #${ticket.id}`;
+
+            tempEditTicketItems = JSON.parse(JSON.stringify(ticket.items));
+            renderEditTicketItems();
+
+            document.getElementById('editTicketModal').classList.remove('hidden');
+        }
+
+        function closeEditTicketModal() {
+            document.getElementById('editTicketModal').classList.add('hidden');
+        }
+
+        function renderEditTicketItems() {
+            const tbody = document.getElementById('editTicketItemsTableBody');
+            tbody.innerHTML = '';
+
+            let totalUsd = 0;
+
+            tempEditTicketItems.forEach((item, index) => {
+                const subtotal = item.priceUsd * (1 - (item.discountPercent || 0) / 100) * item.qty;
+                totalUsd += subtotal;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="p-2 font-semibold text-slate-800">${item.name}</td>
+                    <td class="p-2 text-center">
+                        <input type="number" step="0.01" min="0.01" value="${item.qty}" onchange="updateEditTicketItemQty(${index}, parseFloat(this.value))" class="w-16 text-center border border-slate-300 rounded p-1 font-mono">
+                    </td>
+                    <td class="p-2 text-right font-mono">$${item.priceUsd.toFixed(2)}</td>
+                    <td class="p-2 text-right font-mono font-bold">$${subtotal.toFixed(2)}</td>
+                    <td class="p-2 text-center">
+                        <button onclick="removeEditTicketItem(${index})" class="text-rose-500 hover:text-rose-700 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const totalBsExact = totalUsd * bcvRate;
+            const totalBsRec = totalBsExact > 0 ? Math.ceil(totalBsExact / 10) * 10 : 0;
+
+            document.getElementById('editTicketSubtotalUsd').innerText = `$${totalUsd.toFixed(2)}`;
+            document.getElementById('editTicketSubtotalBs').innerText = `${totalBsExact.toFixed(2)} Bs`;
+            document.getElementById('editTicketRecBs').innerText = `${totalBsRec.toFixed(2)} Bs`;
+
+            lucide.createIcons();
+        }
+
+        function updateEditTicketItemQty(index, qty) {
+            if (isNaN(qty) || qty <= 0) return;
+            tempEditTicketItems[index].qty = Math.round(qty * 100) / 100;
+            renderEditTicketItems();
+        }
+
+        function removeEditTicketItem(index) {
+            if (tempEditTicketItems.length <= 1) {
+                alert('El ticket debe conservar al menos un producto. Si desea descartarlo por completo, use la opción de eliminar.');
+                return;
+            }
+            tempEditTicketItems.splice(index, 1);
+            renderEditTicketItems();
+        }
+
+        function saveEditedTicket() {
+            const ticketId = parseInt(document.getElementById('editingTicketId').value);
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (!ticket) return;
+
+            ticket.clientName = document.getElementById('editTicketClientName').value.trim() || ticket.clientName;
+            ticket.paymentMethod = document.getElementById('editTicketPaymentMethod').value;
+            ticket.items = JSON.parse(JSON.stringify(tempEditTicketItems));
+
+            const newTotalUsd = ticket.items.reduce((acc, i) => acc + (i.priceUsd * (1 - (i.discountPercent || 0) / 100) * i.qty), 0);
+            const newTotalBsExact = newTotalUsd * bcvRate;
+            const newTotalBsRec = newTotalBsExact > 0 ? Math.ceil(newTotalBsExact / 10) * 10 : 0;
+
+            ticket.totalUsd = newTotalUsd;
+            ticket.totalBs = newTotalBsExact;
+            ticket.diffBs = newTotalBsRec - newTotalBsExact;
+
+            localStorage.setItem(STORAGE_KEYS.TICKETS, JSON.stringify(tickets));
+            closeEditTicketModal();
+            renderHistory();
+            alert(`Ticket #${ticket.id} actualizado con éxito.`);
+        }
+
+        function deleteTicketHistory(ticketId) {
+            if (confirm(`¿Está seguro de que desea eliminar permanentemente el Ticket #${ticketId} del historial?`)) {
+                tickets = tickets.filter(t => t.id !== ticketId);
+                localStorage.setItem(STORAGE_KEYS.TICKETS, JSON.stringify(tickets));
+                renderHistory();
+                updateDebtBadge();
+            }
+        }
+
+        // GESTIÓN DE INVENTARIO (TABLA, ORDEN A-Z, CREACIÓN Y EDICIÓN)
+        function renderInventoryTable() {
+            const tbody = document.getElementById('inventoryTableBody');
+            tbody.innerHTML = '';
+
+            const filterQuery = (document.getElementById('inventorySearchInput')?.value || '').toLowerCase();
+
+            // Orden alfabético por nombre
+            const sortedProducts = [...products].sort((a, b) => a.name.localeCompare(b.name));
+            const filtered = sortedProducts.filter(p => p.name.toLowerCase().includes(filterQuery));
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400 text-xs">No se encontraron productos en el inventario.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(p => {
+                const priceBs = p.priceUsd * bcvRate;
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition-colors";
+                tr.innerHTML = `
+                    <td class="p-3 font-bold text-slate-800">${p.name}</td>
+                    <td class="p-3">
+                        <span class="text-xs font-bold px-2 py-0.5 rounded ${p.type === 'LIQUIDO' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'}">${p.type}</span>
+                    </td>
+                    <td class="p-3 text-right font-mono font-bold text-slate-900">$${p.priceUsd.toFixed(2)}</td>
+                    <td class="p-3 text-right font-mono font-semibold text-emerald-600">${priceBs.toFixed(2)} Bs</td>
+                    <td class="p-3 text-center flex items-center justify-center gap-2">
+                        <button onclick="editInventoryProduct('${p.id}')" class="p-1 text-slate-400 hover:text-amber-600" title="Editar Producto"><i data-lucide="edit-3" class="w-4 h-4"></i></button>
+                        <button onclick="deleteInventoryProduct('${p.id}')" class="p-1 text-slate-400 hover:text-rose-600" title="Eliminar Producto"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            lucide.createIcons();
+        }
+
+        function openAddProductModal() {
+            document.getElementById('editingProductId').value = '';
+            document.getElementById('productModalTitle').innerText = 'Nuevo Producto';
+            document.getElementById('prodNameInput').value = '';
+            document.getElementById('prodPriceUsdInput').value = '';
+            document.getElementById('prodTypeInput').value = 'UNIDAD';
+            document.getElementById('productModal').classList.remove('hidden');
+        }
+
+        function editInventoryProduct(productId) {
+            const prod = products.find(p => p.id === productId);
+            if (!prod) return;
+
+            document.getElementById('editingProductId').value = prod.id;
+            document.getElementById('productModalTitle').innerText = 'Editar Producto';
+            document.getElementById('prodNameInput').value = prod.name;
+            document.getElementById('prodPriceUsdInput').value = prod.priceUsd;
+            document.getElementById('prodTypeInput').value = prod.type;
+
+            document.getElementById('productModal').classList.remove('hidden');
+        }
+
+        function deleteInventoryProduct(productId) {
+            const prod = products.find(p => p.id === productId);
+            if (!prod) return;
+
+            if (confirm(`¿Desea eliminar "${prod.name}" del catálogo de productos?`)) {
+                products = products.filter(p => p.id !== productId);
+                localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+                renderProducts();
+                renderInventoryTable();
+            }
+        }
+
+        function saveNewProduct() {
+            const editingId = document.getElementById('editingProductId').value;
+            const name = document.getElementById('prodNameInput').value.trim();
+            const priceUsd = parseFloat(document.getElementById('prodPriceUsdInput').value);
+            const type = document.getElementById('prodTypeInput').value;
+
+            if (!name || isNaN(priceUsd) || priceUsd <= 0) {
+                alert('Ingrese un nombre válido y precio en USD.');
+                return;
+            }
+
+            if (editingId) {
+                const prod = products.find(p => p.id === editingId);
+                if (prod) {
+                    prod.name = name;
+                    prod.priceUsd = priceUsd;
+                    prod.type = type;
+                }
+            } else {
+                const newProd = {
+                    id: 'p_' + Date.now(),
+                    name: name,
+                    priceUsd: priceUsd,
+                    type: type
+                };
+                products.push(newProd);
+            }
+
+            localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+
+            renderProducts();
+            renderInventoryTable();
+            closeAddProductModal();
+        }
+
+        function resetDailyCounter() {
+            if (confirm('¿Desea reiniciar el consecutivo de tickets diarios a #1001?')) {
+                globalTicketCounter = 1001;
+                localStorage.setItem(STORAGE_KEYS.COUNTER, globalTicketCounter);
+                updateHeaderNextTicket();
+            }
+        }
+
+        // CONTROL DE FIADOS / CUENTAS POR COBRAR
+        function renderDebts() {
+            const tbody = document.getElementById('debtsTableBody');
+            tbody.innerHTML = '';
+
+            const pendingTickets = tickets.filter(t => t.paymentMethod === 'FIADO' && t.status === 'PENDIENTE');
+            updateDebtBadge();
+
+            if (pendingTickets.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400 text-xs">No hay cuentas por cobrar pendientes.</td></tr>`;
+                return;
+            }
+
+            pendingTickets.forEach(t => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50";
+                tr.innerHTML = `
+                    <td class="p-3 font-bold font-mono">#${t.id}</td>
+                    <td class="p-3 text-xs text-slate-500">${new Date(t.timestamp).toLocaleString()}</td>
+                    <td class="p-3 font-semibold text-slate-800">${t.clientName}</td>
+                    <td class="p-3 text-right font-mono font-bold text-slate-800">$${t.totalUsd.toFixed(2)}</td>
+                    <td class="p-3 text-right font-mono text-emerald-600 font-bold">${t.totalBs.toFixed(2)} Bs</td>
+                    <td class="p-3 text-center">
+                        <button onclick="payDebt(${t.id})" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-lg transition-colors">
+                            Cobrar Deuda
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function payDebt(ticketId) {
+            const ticket = tickets.find(t => t.id === ticketId);
+            if (!ticket) return;
+
+            const newMethod = prompt(`Seleccione el método con el que el cliente liquida la cuenta:\n1: Efectivo Bs\n2: Divisas $\n3: Pago Móvil\n4: Tarjeta / Punto`);
+            if (!newMethod) return;
+
+            let methodKey = 'EFECTIVO_BS';
+            if (newMethod === '2') methodKey = 'DIVISAS_USD';
+            if (newMethod === '3') methodKey = 'PAGO_MOVIL';
+            if (newMethod === '4') methodKey = 'PUNTO_VENTA';
+
+            if (methodKey === 'PAGO_MOVIL') {
+                const ref = prompt('Ingrese el número de referencia del Pago Móvil:');
+                if (!ref) {
+                    alert('Cobro cancelado: La referencia es obligatoria.');
+                    return;
+                }
+                ticket.reference = ref;
+            }
+
+            ticket.paymentMethod = methodKey;
+            ticket.status = 'PAGADO';
+            localStorage.setItem(STORAGE_KEYS.TICKETS, JSON.stringify(tickets));
+
+            renderDebts();
+            updateDebtBadge();
+            alert(`Cuenta #${ticket.id} cobrada exitosamente y pasada al historial activo.`);
+        }
+
+        function updateDebtBadge() {
+            const count = tickets.filter(t => t.paymentMethod === 'FIADO' && t.status === 'PENDIENTE').length;
+            const badge = document.getElementById('debtBadge');
+            if (count > 0) {
+                badge.innerText = count;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // CREATE NEW PRODUCT MODAL
+        function openAddProductModal() {
+            document.getElementById('productModal').classList.remove('hidden');
+        }
+        function closeAddProductModal() {
+            document.getElementById('productModal').classList.add('hidden');
+        }
+        function saveNewProduct() {
+            const name = document.getElementById('prodNameInput').value.trim();
+            const priceUsd = parseFloat(document.getElementById('prodPriceUsdInput').value);
+            const type = document.getElementById('prodTypeInput').value;
+
+            if (!name || isNaN(priceUsd) || priceUsd <= 0) {
+                alert('Ingrese un nombre válido y precio en USD.');
+                return;
+            }
+
+            const newProd = {
+                id: 'p_' + Date.now(),
+                name: name,
+                priceUsd: priceUsd,
+                type: type
+            };
+
+            products.push(newProd);
+            localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+
+            renderProducts();
+            closeAddProductModal();
+            document.getElementById('prodNameInput').value = '';
+            document.getElementById('prodPriceUsdInput').value = '';
+        }
+
+        // SETTINGS & JSON BACKUP/RESTORE
+        function openSettingsModal() {
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+
+        function exportDataJSON() {
+            const backupData = {
+                bcvRate: bcvRate,
+                globalTicketCounter: globalTicketCounter,
+                products: products,
+                tickets: tickets,
+                exportedAt: new Date().toISOString()
+            };
+
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupData, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `POS_BACKUP_${new Date().toISOString().split('T')[0]}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        }
+
+        function importDataJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.products && data.tickets) {
+                        localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(data.products));
+                        localStorage.setItem(STORAGE_KEYS.TICKETS, JSON.stringify(data.tickets));
+                        if (data.bcvRate) localStorage.setItem(STORAGE_KEYS.BCV, data.bcvRate);
+                        if (data.globalTicketCounter) localStorage.setItem(STORAGE_KEYS.COUNTER, data.globalTicketCounter);
+
+                        alert('¡Datos restaurados con éxito! La página se recargará.');
+                        location.reload();
+                    } else {
+                        alert('El archivo JSON no tiene un formato de respaldo válido.');
+                    }
+                } catch (err) {
+                    alert('Error al leer el archivo JSON.');
+                }
+            };
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>
